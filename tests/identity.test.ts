@@ -1,3 +1,4 @@
+import { residential, Conflict } from "../src/core.ts";
 import { before, after, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -374,5 +375,150 @@ test("role matrix permits only the explicitly granted task and assigned record",
       "UPDATE pc.grants SET revoked=now() WHERE tenant=$1 AND site=$2 AND branch=$3 AND actor=$4 AND role=$5",
       args,
     );
+  }
+});
+
+test("PC-02 migration, pinned policies, evidence, concurrency and scope", async (t) => {
+  const up = await readFile("migrations/002_core.sql", "utf8");
+  const down = await readFile("migrations/002_rollback.sql", "utf8");
+  await admin.query(up);
+  await admin.query(down);
+  await admin.query(up);
+  const core = residential(service);
+  const staff = { scope: a, bearer: await jwt() };
+  const second = { scope: b, bearer: await jwt(b.host) };
+  const start = new Date(Date.now() + 3600000),
+    end = new Date(start.getTime() + 86400000);
+  const policy = {
+    revision: 1,
+    from: start,
+    to: end,
+    zone: "25",
+    segment: "S1",
+    side: "north",
+  };
+  const request = { registration: "TEST001", jurisdiction: "VIC" };
+  const check = { ...policy, ...request };
+  for (const tenant of [tenA, tenB]) {
+    await admin.query(
+      `INSERT INTO pc.grants(tenant,site,branch,actor,role,expires)
+    SELECT $1,$2,$3,$4,role,now()+interval '1 hour' FROM unnest(ARRAY['validator','administrator','approver','assessor']) role
+    ON CONFLICT (tenant,site,branch,actor,role) DO UPDATE SET revoked=NULL,expires=excluded.expires`,
+      [tenant, site, branch, actor],
+    );
+  }
+  async function application() {
+    const id = randomUUID();
+    await admin.query(
+      "INSERT INTO pc.bindings VALUES ($1,$2,$3,$4,$5,$6,'destination-A')",
+      [tenA, site, branch, id, holder, id],
+    );
+    for (const role of ["assessor", "approver"])
+      await admin.query(
+        "INSERT INTO pc.assignments VALUES($1,$2,$3,$4,$5,$6,now()+interval '1 hour')",
+        [tenA, site, branch, id, actor, role],
+      );
+    await service.challenge(a, id);
+    const session = await service.redeem(a, sent.at(-1)!);
+    await Promise.all(
+      [1, 2].map(() => core.submit(a, session, id, 1, request)),
+    );
+    await assert.rejects(
+      core.submit(a, session, id, 1, { ...request, registration: "CHANGED" }),
+      Conflict,
+    );
+    return id;
+  }
+  await core.publish(staff, policy);
+  await core.publish(staff, policy);
+  await assert.rejects(
+    core.publish(staff, { ...policy, side: "south" }),
+    Conflict,
+  );
+  const id = await application(),
+    missing = await application();
+  await t.test(
+    "missing evidence blocks approval and refusal cannot issue",
+    async () => {
+      await core.assess(staff, missing, null);
+      await assert.rejects(core.decide(staff, missing, true, "OK"), Conflict);
+      await core.decide(staff, missing, false, "NO_PROOF");
+      await assert.rejects(core.issue(staff, missing), Conflict);
+    },
+  );
+  await core.publish(staff, { ...policy, revision: 2, zone: "25B" });
+  await core.assess(staff, id, randomUUID());
+  await t.test(
+    "parallel approval retries commit one decision and no permit",
+    async () => {
+      await Promise.all(
+        [1, 2].map(() => core.decide(staff, id, true, "RESIDENCE_VERIFIED")),
+      );
+      await assert.rejects(core.decide(staff, id, false, "LATE"), Conflict);
+      assert.equal(
+        (await core.validate(staff, check, start)).status,
+        "NOT_VALID",
+      );
+    },
+  );
+  await t.test(
+    "parallel issue returns one stable entitlement and event",
+    async () => {
+      const ids = await Promise.all(
+        Array.from({ length: 6 }, () => core.issue(staff, id)),
+      );
+      assert.equal(new Set(ids).size, 1);
+      for (const kind of ["submitted", "assessed", "approved", "issued"]) {
+        const events = await admin.query(
+          "SELECT FROM pc.core_events WHERE kind=$1 AND aggregate_id=$2",
+          [kind, kind === "issued" ? ids[0] : id],
+        );
+        assert.equal(events.rowCount, 1);
+      }
+    },
+  );
+  await t.test(
+    "original scope and half-open time window, isolated from other tenant",
+    async () => {
+      assert.equal((await core.validate(staff, check, start)).status, "VALID");
+      assert.equal(
+        (await core.validate(staff, check, new Date(+start - 1))).status,
+        "NOT_VALID",
+      );
+      assert.equal(
+        (await core.validate(staff, check, end)).status,
+        "NOT_VALID",
+      );
+      for (const patch of [
+        { zone: "25B" },
+        { side: "south" },
+        { segment: "S2" },
+        { jurisdiction: "NSW" },
+      ])
+        assert.equal(
+          (await core.validate(staff, { ...check, ...patch }, start)).status,
+          "NOT_VALID",
+        );
+      assert.equal(
+        (await core.validate(staff, request, start)).status,
+        "UNKNOWN",
+      );
+      assert.equal(
+        (await core.validate(second, check, start)).status,
+        "UNKNOWN",
+      );
+      await core.publish(second, policy);
+      assert.equal(
+        (await core.validate(second, check, start)).status,
+        "NOT_VALID",
+      );
+    },
+  );
+  const db = await admin.connect();
+  try {
+    await assert.rejects(db.query(down), /Preserve published history/);
+  } finally {
+    await db.query("ROLLBACK");
+    db.release();
   }
 });
