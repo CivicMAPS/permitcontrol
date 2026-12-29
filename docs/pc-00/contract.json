@@ -1,0 +1,312 @@
+{
+  "version": "1.0-draft",
+  "method": "POST",
+  "path": "/api/v1/entitlements/validate",
+  "requestSchema": {
+    "type": "object",
+    "required": [
+      "organisationId",
+      "siteId",
+      "registration",
+      "jurisdiction",
+      "zoneId",
+      "segmentId",
+      "side",
+      "at"
+    ],
+    "properties": {
+      "organisationId": {
+        "type": "string"
+      },
+      "siteId": {
+        "type": "string"
+      },
+      "registration": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "jurisdiction": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "zoneId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "segmentId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "side": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "at": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "additionalProperties": false
+  },
+  "responseSchema": {
+    "type": "object",
+    "required": [
+      "status",
+      "reason",
+      "scope",
+      "validFrom",
+      "validTo",
+      "policyRevision",
+      "sourceAsOf"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "VALID",
+          "NOT_VALID",
+          "UNKNOWN"
+        ]
+      },
+      "reason": {
+        "type": "string"
+      },
+      "scope": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "zoneId",
+              "segmentId",
+              "side"
+            ],
+            "properties": {
+              "zoneId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "segmentId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "side": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "validFrom": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "validTo": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "policyRevision": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "sourceAsOf": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      }
+    },
+    "additionalProperties": false,
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "status": {
+              "const": "VALID"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "scope": {
+              "type": "object"
+            },
+            "validFrom": {
+              "type": "string"
+            },
+            "validTo": {
+              "type": "string"
+            },
+            "sourceAsOf": {
+              "type": "string"
+            },
+            "policyRevision": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "examples": [
+    {
+      "request": {
+        "organisationId": "A",
+        "siteId": "A1",
+        "registration": "TEST001",
+        "jurisdiction": "VIC",
+        "zoneId": "25",
+        "segmentId": "S1",
+        "side": "north",
+        "at": "2027-01-15T10:30:00+11:00"
+      },
+      "response": {
+        "status": "VALID",
+        "reason": "ENTITLEMENT_MATCH",
+        "scope": {
+          "zoneId": "25",
+          "segmentId": "S1",
+          "side": "north"
+        },
+        "validFrom": "2027-01-01T00:00:00+11:00",
+        "validTo": "2027-02-01T00:00:00+11:00",
+        "policyRevision": "residential-v1",
+        "sourceAsOf": "2027-01-15T10:30:00+11:00"
+      }
+    },
+    {
+      "request": {
+        "organisationId": "A",
+        "siteId": "A1",
+        "registration": "TEST001",
+        "jurisdiction": "VIC",
+        "zoneId": "25",
+        "segmentId": "S1",
+        "side": "south",
+        "at": "2027-01-15T10:30:00+11:00"
+      },
+      "response": {
+        "status": "NOT_VALID",
+        "reason": "OUT_OF_SCOPE",
+        "scope": null,
+        "validFrom": null,
+        "validTo": null,
+        "policyRevision": null,
+        "sourceAsOf": "2027-01-15T10:30:00+11:00"
+      }
+    },
+    {
+      "request": {
+        "organisationId": "A",
+        "siteId": "A1",
+        "registration": "TEST001",
+        "jurisdiction": "NSW",
+        "zoneId": "25",
+        "segmentId": "S1",
+        "side": "north",
+        "at": "2027-01-15T10:30:00+11:00"
+      },
+      "response": {
+        "status": "NOT_VALID",
+        "reason": "NO_MATCH",
+        "scope": null,
+        "validFrom": null,
+        "validTo": null,
+        "policyRevision": null,
+        "sourceAsOf": "2027-01-15T10:30:00+11:00"
+      }
+    },
+    {
+      "request": {
+        "organisationId": "A",
+        "siteId": "A1",
+        "registration": "TEST001",
+        "jurisdiction": "VIC",
+        "zoneId": "25",
+        "segmentId": "S1",
+        "side": "north",
+        "at": "2027-01-15T10:30:00+11:00"
+      },
+      "response": {
+        "status": "UNKNOWN",
+        "reason": "SOURCE_UNAVAILABLE",
+        "scope": null,
+        "validFrom": null,
+        "validTo": null,
+        "policyRevision": null,
+        "sourceAsOf": null
+      }
+    },
+    {
+      "request": {
+        "organisationId": "A",
+        "siteId": "A1",
+        "registration": "TEST001",
+        "jurisdiction": "VIC",
+        "zoneId": "25",
+        "segmentId": "S1",
+        "side": "north",
+        "at": "2027-01-15T10:30:00+11:00"
+      },
+      "response": {
+        "status": "UNKNOWN",
+        "reason": "STALE_REVOCATIONS",
+        "scope": null,
+        "validFrom": null,
+        "validTo": null,
+        "policyRevision": null,
+        "sourceAsOf": "2027-01-01T00:00:00+11:00"
+      }
+    },
+    {
+      "request": {
+        "organisationId": "A",
+        "siteId": "A1",
+        "registration": "TEST001",
+        "jurisdiction": "VIC",
+        "zoneId": "25",
+        "segmentId": "S1",
+        "side": null,
+        "at": "2027-01-15T10:30:00+11:00"
+      },
+      "response": {
+        "status": "UNKNOWN",
+        "reason": "AMBIGUOUS_LOCATION",
+        "scope": null,
+        "validFrom": null,
+        "validTo": null,
+        "policyRevision": null,
+        "sourceAsOf": "2027-01-15T10:30:00+11:00"
+      }
+    }
+  ]
+}

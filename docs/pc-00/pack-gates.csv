@@ -1,0 +1,16 @@
+Test,Expected,Result
+G01 Tenancy and actor roles,"Council A credentials cannot view, infer or act on B permits, case numbers, evidence or external exports; delegation end revokes writes; historical records remain scope-controlled",BLOCKED
+P01 Resident and assisted,Same facts and policy produce same decision and fee; disagreement requires documented rule/override with correct authority,BLOCKED
+P02 Boundary and identity,Approved RPA 23B/24B edge only matches configured Armstrong Street side; adjacent side and RPA 25/25B are distinct; identical visible plate in two jurisdictions does not merge,BLOCKED
+P03 Vehicle change and history,Replay before/after effective instant produces correct prior/new vehicle scope; subsequent correction does not rewrite an issued receipt,BLOCKED
+P04 Concurrent requests,Race for last visitor unit or same bay: no double spend/booking; an expired hold or provider callback replay cannot resurrect the booking,BLOCKED
+A01 Coverage and virtual meter,Complete no-match differs from outage or stale snapshot; provider-confirmed $0 session qualifies where configured. Timeout cannot issue the dependent notice,BLOCKED
+A02 Device recovery,"Revoke online, interrupt sync, return offline, age out, restore from snapshot; no stale authorisation treated as fresh. Permission purge works without deleting queued case drafts/evidence needed by approved policy",BLOCKED
+I01 Evidence requirements,"Blurred plate, ambiguous side, missing required photo, invalid delegation or unapproved offence config blocks issue; corrected synthetic input issues once",BLOCKED
+I02 Issue/payment retries,"Lost response, repeated submit across reconnect and duplicated/out-of-order provider events produce one notice and one financial effect; mismatched retry key body rejected",BLOCKED
+I03 Notice and service,"Freeze notice and digest across template/penalty updates; independent service confirmation; handheld print/barcode witnessed. Late/disputed service uses approved workflow, not an inferred deadline",BLOCKED
+I04 Review and referral holds,"A review or withdrawal inserted while reminder/referral is in queue prevents unapproved send. Authorised review outcome is retained, duplicates idempotent, no duplicate external registration",BLOCKED
+I05 Public evidence access,Redacted copy only for verified claimant; expired links and wrong tenant denied; access audited; secure printable alternative for assisted users,BLOCKED
+R01 Migrations and rollback,Dry-run import counts + exceptions + approval; test backup restore; disable new intake/issuance independently without losing pending items. Resume read-only case and settlement processing with explicit operator playbook,BLOCKED
+R02 Non-regression,"Existing handset sync, permit staging exports, OTA release, operator console access and approved automations continue. PinForce print still works after authorised shared printer pilot",BLOCKED
+R03 Inclusion,"Small handset, keyboard and screen reader complete apply, status, review and evidence access. Bay picker has list alternative. Assisted route can complete without smartphone, map interaction or online payment",BLOCKED
