@@ -1,0 +1,59 @@
+Case,Fixture,Independent condition,Expected permit result,Execution
+G001,RES-01,Issued and effective,VALID,NOT RUN
+G002,RES-01,Retry same committed issue and check,VALID,NOT RUN
+G003,RES-01,Check with optional suite disabled,VALID,NOT RUN
+G004,RES-02,Draft only,NOT_VALID,NOT RUN
+G005,RES-02,Under assessment,NOT_VALID,NOT RUN
+G006,RES-02,Information requested,NOT_VALID,NOT RUN
+G007,RES-02,Refused,NOT_VALID,NOT RUN
+G008,RES-02,Withdrawn,NOT_VALID,NOT RUN
+G009,RES-02,Approved but never issued,NOT_VALID,NOT RUN
+G010,GEO-01,25 entitlement checked in 25B,NOT_VALID,NOT RUN
+G011,GEO-01,23 checked in 23B,NOT_VALID,NOT RUN
+G012,GEO-01,24 checked in 24B,NOT_VALID,NOT RUN
+G013,GEO-02,S2 north 23,VALID,NOT RUN
+G014,GEO-02,S2 north 24,VALID,NOT RUN
+G015,GEO-02,S2 south,NOT_VALID,NOT RUN
+G016,GEO-02,S3 north,NOT_VALID,NOT RUN
+G017,VEH-01,A with NSW,NOT_VALID,NOT RUN
+G018,VEH-01,B with VIC,NOT_VALID,NOT RUN
+G019,VEH-02,Second permit applies after first expires,VALID,NOT RUN
+G020,VEH-02,First applies when second out of scope,VALID,NOT RUN
+G021,TIME-01,Exact start,VALID,NOT RUN
+G022,TIME-01,One second before end with current vehicle,VALID,NOT RUN
+G023,TIME-01,Reinstatement instant,VALID,NOT RUN
+G024,TIME-01,New vehicle at change,VALID,NOT RUN
+G025,TIME-01,Original vehicle just before change,VALID,NOT RUN
+G026,TIME-01,Prior historical query before suspension,VALID,NOT RUN
+G027,TIME-01,Linked renewal at new start,VALID,NOT RUN
+G028,TIME-01,Before start,NOT_VALID,NOT RUN
+G029,TIME-01,Exact end without renewal,NOT_VALID,NOT RUN
+G030,TIME-01,During suspension,NOT_VALID,NOT RUN
+G031,TIME-01,After cancellation,NOT_VALID,NOT RUN
+G032,TIME-01,Old vehicle at change,NOT_VALID,NOT RUN
+G033,TIME-01,New vehicle before change,NOT_VALID,NOT RUN
+G034,TIME-01,Expired while suspended,NOT_VALID,NOT RUN
+G035,TIME-02,Ambiguous wall clock without offset,UNKNOWN,NOT RUN
+G036,TIME-02,Nonexistent local observation,UNKNOWN,NOT RUN
+G037,TIME-02,Missing holiday policy for dependent rule,UNKNOWN,NOT RUN
+G038,REV-01,Fresh revocation,NOT_VALID,NOT RUN
+G039,REV-01,Old upsert ignored after recovery,NOT_VALID,NOT RUN
+G040,OFF-01,Timeout,UNKNOWN,NOT RUN
+G041,OFF-01,Partial coverage,UNKNOWN,NOT RUN
+G042,OFF-01,Conflicting authorities,UNKNOWN,NOT RUN
+G043,OFF-01,Stale revocations,UNKNOWN,NOT RUN
+G044,OFF-01,Clock uncertain,UNKNOWN,NOT RUN
+G045,OFF-01,Ambiguous OCR,UNKNOWN,NOT RUN
+G046,OFF-01,No side fix where required,UNKNOWN,NOT RUN
+G047,OFF-01,Unknown jurisdiction,UNKNOWN,NOT RUN
+G048,OFF-01,Invalid site context within grant,UNKNOWN,NOT RUN
+G049,OFF-01,Malformed feed,UNKNOWN,NOT RUN
+G050,OFF-01,Manifest rejected,UNKNOWN,NOT RUN
+G051,OFF-01,Cursor gap,UNKNOWN,NOT RUN
+G052,OFF-01,No offline permission,UNKNOWN,NOT RUN
+G053,OFF-01,Fresh complete empty external feed,NOT_VALID,NOT RUN
+G054,VIS-01,Exact visitor start,VALID,NOT RUN
+G055,VIS-01,11:59:59 local,VALID,NOT RUN
+G056,VIS-01,09:59:59 local,NOT_VALID,NOT RUN
+G057,VIS-01,Noon expiry,NOT_VALID,NOT RUN
+G058,VIS-01,C2 at 11:00,NOT_VALID,NOT RUN

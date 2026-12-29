@@ -1,0 +1,8 @@
+Trigger,Containment,Resume evidence
+"Authorisation outage, stale coverage or rejected manifest",Show unknown and age; pause dependent issue; unrelated safe paths can continue,"Prove fresh verified coverage and scoped snapshot, reconcile affected drafts, audit and measure lag"
+Wrong geography or permit mapping,Disable affected rule/geography revision; do not change historical case; alert supervisor,Versioned correction; compare neighbouring kerbs/issuer coverage and historical holds; independently approve
+Payments or bookings discrepancy,Stop affected confirmation/checkout; preserve attempts and bookings; no manual mark-paid,"Reconcile exact merchant/cents/currency, authorise refunds or reallocation, restore once dedupe and capacity pass"
+Print or service fault,Stop affected issuance/print route if unresolved; preserve original case and queued evidence,"Test physical output and barcode, reprint same notice where authorised, treat service separately"
+Queue/correspondence failure,"Hold retries, avoid duplicate and outdated contact; validate current review/payment/withdrawal state","Recover dependency, re-evaluate each pending item, record sent/suppressed and verify acknowledgements"
+Authorisation or privacy incident,"Contain affected access, revoke session/key as approved, alert privacy/security leads via process","Scoped audit, formal remediation, impact review and authorised recovery"
+Deployment failure,"Disable affected features and preserve events, data and signed history","Approved compatible rollback/forward fix, restore/replay and balance checks; no destructive downgrade"

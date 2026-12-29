@@ -1,0 +1,13 @@
+ID,Owner decision,Original deadline,Proposed accountable role,Status
+D01,"Approve product name, URL/navigation and authority boundary, native/external mode by council",WS00,Product,Open
+D02,"Authorise accountless reference + verified email step-up, staff-assisted flow; decide whether future council customer accounts warranted (ADR change)",WS03,Service owner,Open
+D03,"Each council approves types, eligible properties, numbering, fee, quota, renewal, grace calendar, amendment and evidence policy",WS02 pilot,Council policy,Open
+D04,"Confirm signed/versioned geographic releases, segment/bay/address IDs, edge/border acceptance mappings and survey verification",WS01 pilot,GIS,Open
+D05,Confirm current standalone/embedded mapping and pin v2 contract; settle date/grace/status/schema discrepancies without breaking existing decisions,WS01/04,Integration,Open
+D06,"Approve privacy/security assessment, retention, sensitive evidence, access, customer notices and incident response",Before external pilot,Privacy,Open
+D07,"Select merchant/provider and permit/reservation-specific fee, refund, reconciliation, dispute and settlement rules; finance sign-off",WS05 live,Finance,Open
+D08,"Approve accessible scheme handling, physical/display verification and issuer arrangements; no authority inferred from a plate tag",WS08,Accessibility,Open
+D09,Obtain third-party integration contracts/sandbox access and data sharing authority (PayStay/EasyPark/council etc.),WS07/08 live,Procurement,Open
+D10,"Approve bay ownership, availability, occupancy versus reservation, buffer, cancellations, enforcement and temporary suspension policies",WS06,Site operations,Open
+D11,"Approve operational targets, support roster, outage/offline cache validity, recovery objectives, pilot criteria",Before field pilot,Operations,Open
+D12,"Select managed-service outsourcing scope, access, delegation, SLA and contract; never bypass tenant authority",WS09,Contract owner,Open
