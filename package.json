@@ -1,0 +1,22 @@
+{
+  "name": "@permitcontrol/identity",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bash tests/postgres.sh"
+  },
+  "dependencies": {
+    "jose": "^6.3.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3"
+  }
+}
